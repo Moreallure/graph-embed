@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/evaluatex@2/dist/evaluatex.min.js"></script>
 
     <style>
-        /* 1. Core Layout */
+        /* Core Layout */
         body, html {
             margin: 0;
             padding: 0;
@@ -24,30 +24,13 @@
             height: 100vh;
         }
 
-        /* 2. Punch Through Function-Plot's Hidden White Canvas Layer */
-        .function-plot rect.background,
-        .function-plot rect {
-            fill: none !important;
-            fill-opacity: 0 !important;
-            background: transparent !important;
+        /* SUBTLE GRID LINES & AXES */
+        .function-plot path.line,
+        .function-plot .line {
+            stroke-width: 3px !important;
         }
 
-        /* 3. Dynamic Color Adaptations using currentColor */
-        .function-plot text {
-            fill: currentColor !important;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-        }
-        .function-plot .axis line,
-        .function-plot .axis path {
-            stroke: currentColor !important;
-            opacity: 0.3;
-        }
-        .function-plot .grid {
-            stroke: currentColor !important;
-            opacity: 0.12;
-        }
-
-        /* 4. Explicit Theme Styles matching Notion exactly */
+        /* Explicit Theme Styles matching Notion exactly */
         body.light-theme {
             background-color: #ffffff !important;
             color: #37352f; /* Notion Light Text */
@@ -67,7 +50,6 @@
         // 1. Extract URL query parameters
         const urlParams = new URLSearchParams(window.location.search);
 
-        // NEW DEFAULT: Automatically defaults to e^x if URL parameter is empty
         const defaultExpr = "e^x";
         const rawParam = urlParams.get('expr') || defaultExpr;
 
@@ -84,14 +66,13 @@
             try {
                 let sanitized = latexStr.trim();
 
-                // FIX 1: Convert LaTeX absolute value formatting (\left| ... \right|) into abs(...)
+                // Convert LaTeX absolute value formatting (\left| ... \right|) into abs(...)
                 sanitized = sanitized.replace(/\\left\|(.*?)\\right\|/g, 'abs($1)');
 
-                // FIX 2: Standardize LaTeX \pi string commands into evaluatex-friendly tokens
+                // Standardize LaTeX \pi string commands into evaluatex-friendly tokens
                 sanitized = sanitized.replace(/\\pi/g, 'pi');
 
-                /* Compile text into an executable mathematical function.
-                   We explicitly pass Math.E and Math.PI to bind 'e' and 'pi' as system constants. */
+                // Compile text into an executable mathematical function
                 const compiledFunction = evaluatex(sanitized, {
                     e: Math.E,
                     pi: Math.PI
